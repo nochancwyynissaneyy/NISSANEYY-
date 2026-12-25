@@ -1,0 +1,516 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NISSANEYY GAMES - Play Free Online Games</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f5fb;color:#222}
+header{background:#fff;padding:17px 5%;display:flex;align-items:center;
+justify-content:space-between;gap:15px;box-shadow:0 2px 10px #0001;
+position:sticky;top:0;z-index:5}
+.logo{font-size:26px;font-weight:900;color:#6845db}
+.logo span{color:#ff8b32}
+.search{max-width:400px;flex:1;display:flex}
+.search input{width:100%;padding:12px;border:1px solid #ddd;
+border-radius:10px 0 0 10px;outline:none}
+.search button{padding:12px 17px;border:0;background:#6845db;
+color:white;border-radius:0 10px 10px 0;cursor:pointer}
+.hero{margin:25px 5%;padding:48px 35px;border-radius:20px;
+background:linear-gradient(120deg,#6544dc,#b64be1,#ff8b64);
+color:white;display:flex;justify-content:space-between;align-items:center;
+gap:20px;flex-wrap:wrap}
+.hero h1{font-size:37px;margin-bottom:12px}
+.hero p{font-size:16px;color:#f5eaff}
+.hero .hero-emoji{font-size:90px}
+.hero button{margin-top:20px;background:#fff;color:#6845db;
+border:0;padding:13px 25px;border-radius:25px;font-weight:bold;cursor:pointer}
+main{padding:10px 5% 40px}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:5px 0 20px}
+.category{border:0;background:white;padding:12px 19px;border-radius:25px;
+white-space:nowrap;cursor:pointer;font-weight:bold}
+.category.active,.category:hover{background:#6845db;color:white}
+.section-title{font-size:23px;margin:10px 0 20px}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:20px}
+.game{background:white;border-radius:15px;overflow:hidden;cursor:pointer;
+box-shadow:0 3px 12px #0000000b;transition:.2s}
+.game:hover{transform:translateY(-6px);box-shadow:0 8px 20px #0002}
+.thumb{height:145px;display:flex;align-items:center;justify-content:center;
+font-size:75px}
+.game-info{padding:13px}
+.game-info h3{font-size:16px;margin-bottom:7px}
+.game-info p{font-size:12px;color:#777}
+.play-label{display:block;color:#6845db;font-size:13px;
+font-weight:bold;margin-top:10px}
+footer{background:#211c35;color:white;text-align:center;padding:30px}
+footer p{color:#ccc;margin-top:10px;font-size:13px}
+#gameModal{display:none;position:fixed;inset:0;background:#000b;
+z-index:20;align-items:center;justify-content:center;padding:12px}
+.modal{background:white;width:850px;max-width:100%;max-height:95vh;
+overflow:auto;border-radius:17px;padding:20px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;
+margin-bottom:15px}
+.close{border:0;background:#eee;border-radius:50%;width:36px;height:36px;
+font-size:22px;cursor:pointer}
+#gameArea{background:#17152a;color:white;min-height:390px;border-radius:12px;
+display:flex;align-items:center;justify-content:center;flex-direction:column;
+padding:20px;text-align:center}
+#gameArea button{padding:11px 20px;border:0;border-radius:8px;
+background:#ffb52e;cursor:pointer;font-weight:bold;margin:7px}
+#gameArea canvas{background:#111;border-radius:8px;max-width:100%}
+#gameArea .board{display:grid;grid-template-columns:repeat(3,85px);gap:7px}
+#gameArea .cell{height:85px;background:#35304d;color:white;
+font-size:32px;border-radius:10px}
+#gameArea .memory{display:grid;grid-template-columns:repeat(4,65px);gap:8px}
+#gameArea .memcell{height:65px;width:65px;font-size:25px;padding:0}
+.controls{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+@media(max-width:600px){
+ header{flex-wrap:wrap}
+ .search{order:3;flex-basis:100%;max-width:none}
+ .hero{margin:15px 3%;padding:30px 20px}
+ .hero h1{font-size:29px}
+ .hero .hero-emoji{font-size:55px}
+ main{padding:10px 3% 30px}
+ .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .thumb{height:120px;font-size:60px}
+ #gameArea .board{grid-template-columns:repeat(3,75px)}
+ #gameArea .cell{height:75px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">NISSANEYY<span> GAMES</span></div>
+ <div class="search">
+  <input id="search" placeholder="Search games..." oninput="renderGames()">
+  <button onclick="renderGames()">🔍</button>
+ </div>
+</header>
+
+<section class="hero">
+ <div>
+  <h1>Play. Have Fun. Repeat!</h1>
+  <p>Discover awesome free online games.</p>
+  <button onclick="document.getElementById('allGames').scrollIntoView()">
+   Explore Games →
+  </button>
+ </div>
+ <div class="hero-emoji">🎮🕹️</div>
+</section>
+
+<main>
+ <h2 class="section-title">Choose Your Category</h2>
+ <div class="categories" id="categories"></div>
+
+ <h2 class="section-title" id="allGames">🔥 Popular Games</h2>
+ <div class="games" id="games"></div>
+</main>
+
+<div id="gameModal">
+ <div class="modal">
+  <div class="modal-header">
+   <h2 id="gameTitle">Game</h2>
+   <button class="close" onclick="closeGame()">×</button>
+  </div>
+  <div id="gameArea"></div>
+ </div>
+</div>
+
+<footer>
+ <h2 class="logo">NISSANEYY GAMES</h2>
+ <p>Your destination for free online entertainment.</p>
+ <p>© 2026 NISSANEYY GAMES. All rights reserved.</p>
+</footer>
+
+<script>
+const games=[
+ {id:"snake",name:"Snake Game",category:"Arcade",emoji:"🐍",color:"#c5f2d5"},
+ {id:"tictactoe",name:"Tic Tac Toe",category:"Puzzle",emoji:"⭕",color:"#f8d5ef"},
+ {id:"memory",name:"Memory Cards",category:"Puzzle",emoji:"🧠",color:"#d9ddff"},
+ {id:"clicker",name:"Fast Clicker",category:"Arcade",emoji:"👆",color:"#ffe2b7"},
+ {id:"racing",name:"Racing Challenge",category:"Racing",emoji:"🏎️",color:"#d4efff"},
+ {id:"football",name:"Football Challenge",category:"Sports",emoji:"⚽",color:"#d8f5cf"},
+ {id:"adventure",name:"Adventure World",category:"Adventure",emoji:"🗺️",color:"#ffe5cd"},
+ {id:"basketball",name:"Basketball Shot",category:"Sports",emoji:"🏀",color:"#ffd9bc"}
+];
+
+const categories=["All","Arcade","Puzzle","Racing","Sports","Adventure"];
+let selected="All";
+let gameTimer=null;
+
+function renderCategories(){
+ document.getElementById("categories").innerHTML=
+ categories.map(c=>`
+ <button class="category ${selected===c?"active":""}"
+ onclick="selectCategory('${c}')">${c}</button>
+ `).join("");
+}
+
+function selectCategory(c){
+ selected=c;
+ renderCategories();
+ renderGames();
+}
+
+function renderGames(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const filtered=games.filter(g=>
+ (selected==="All"||g.category===selected)&&
+ g.name.toLowerCase().includes(q)
+ );
+
+ document.getElementById("games").innerHTML=
+ filtered.length?filtered.map(g=>`
+ <div class="game" onclick="openGame('${g.id}')">
+  <div class="thumb" style="background:${g.color}">${g.emoji}</div>
+  <div class="game-info">
+   <h3>${g.name}</h3>
+   <p>${g.category}</p>
+   <span class="play-label">▶ Play Now</span>
+  </div>
+ </div>
+ `).join(""):'<p>No games found.</p>';
+}
+
+function openGame(id){
+ clearInterval(gameTimer);
+ document.getElementById("gameModal").style.display="flex";
+ const g=games.find(x=>x.id===id);
+ document.getElementById("gameTitle").textContent=g.name;
+
+ if(id==="snake")snakeGame();
+ if(id==="tictactoe")ticGame();
+ if(id==="memory")memoryGame();
+ if(id==="clicker")clickerGame();
+ if(id==="racing")racingGame();
+ if(id==="football")footballGame();
+ if(id==="adventure")adventureGame();
+ if(id==="basketball")basketballGame();
+}
+
+function closeGame(){
+ clearInterval(gameTimer);
+ document.getElementById("gameModal").style.display="none";
+ document.onkeydown=null;
+}
+
+// TIC TAC TOE
+
+function ticGame(){
+ let board=Array(9).fill("");
+ let turn="X";
+ let finished=false;
+
+ const area=document.getElementById("gameArea");
+
+ function draw(){
+  area.innerHTML=`
+   <h2>Tic Tac Toe</h2>
+   <p style="margin:12px">Player ${turn}'s turn</p>
+   <div class="board">
+    ${board.map((v,i)=>`
+     <button class="cell" onclick="ticMove(${i})">${v}</button>
+    `).join("")}
+   </div>
+   <p id="ticStatus" style="margin:15px"></p>
+   <button onclick="openGame('tictactoe')">Restart</button>
+  `;
+  if(finished)area.querySelector("#ticStatus").textContent="Game over! Restart to play again.";
+ }
+
+ window.ticMove=function(i){
+  if(board[i]||finished)return;
+  board[i]=turn;
+  const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],
+  [1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  const win=wins.some(w=>w.every(n=>board[n]===turn));
+  if(win){finished=true;draw();area.querySelector("#ticStatus").textContent=turn+" wins! 🎉";return;}
+  if(board.every(Boolean)){finished=true;draw();area.querySelector("#ticStatus").textContent="It's a draw!";return;}
+  turn=turn==="X"?"O":"X";
+  draw();
+ };
+ draw();
+}
+
+// MEMORY GAME
+
+function memoryGame(){
+ const icons=["🍎","🍌","🍇","🍉","🍓","🥝","🍒","🍍"];
+ let cards=[...icons,...icons].sort(()=>Math.random()-.5);
+ let opened=[],matched=[],moves=0,locked=false;
+
+ function draw(){
+  document.getElementById("gameArea").innerHTML=`
+   <h2>Memory Match</h2>
+   <p style="margin:12px">Moves: ${moves} | Pairs: ${matched.length}/8</p>
+   <div class="memory">
+    ${cards.map((c,i)=>`
+     <button class="memcell" onclick="memoryPick(${i})">
+      ${opened.includes(i)||matched.includes(i)?c:"❔"}
+     </button>`).join("")}
+   </div>
+   <button onclick="memoryGame()">Restart</button>
+   ${matched.length===8?"<h2>You won! 🎉</h2>":""}
+  `;
+ }
+
+ window.memoryPick=function(i){
+  if(locked||opened.includes(i)||matched.includes(i))return;
+  opened.push(i);
+  draw();
+  if(opened.length===2){
+   moves++;
+   locked=true;
+   if(cards[opened[0]]===cards[opened[1]]){
+    matched.push(...opened);
+    opened=[];
+    locked=false;
+    draw();
+   }else{
+    const previous=[...opened];
+    gameTimer=setTimeout(()=>{
+     opened=[];
+     locked=false;
+     draw();
+    },800);
+   }
+  }
+ };
+ draw();
+}
+
+// CLICKER GAME
+
+function clickerGame(){
+ let score=0,time=15;
+ document.getElementById("gameArea").innerHTML=`
+  <h2>Fast Clicker ⚡</h2>
+  <h1 id="score" style="font-size:45px;margin:20px">0</h1>
+  <p id="time">Time: 15 seconds</p>
+  <button id="clickButton" style="font-size:25px;padding:25px 45px">
+   CLICK ME!
+  </button>
+  <p style="margin:15px">Click as fast as you can!</p>
+  <button onclick="clickerGame()">Restart</button>
+ `;
+ const button=document.getElementById("clickButton");
+ button.onclick=()=>{
+  if(time<=0)return;
+  score++;
+  document.getElementById("score").textContent=score;
+ };
+ gameTimer=setInterval(()=>{
+  time--;
+  document.getElementById("time").textContent="Time: "+time+" seconds";
+  if(time<=0){
+   clearInterval(gameTimer);
+   button.disabled=true;
+   button.textContent="TIME UP!";
+   document.getElementById("gameArea").innerHTML+=
+   `<h2>Your score: ${score}</h2>`;
+  }
+ },1000);
+}
+
+// SNAKE GAME
+
+function snakeGame(){
+ const area=document.getElementById("gameArea");
+ area.innerHTML=`
+  <h2>Snake Game 🐍</h2>
+  <p id="snakeScore">Score: 0</p>
+  <canvas id="snakeCanvas" width="320" height="320"></canvas>
+  <p style="margin:10px">Use arrow keys or buttons</p>
+  <div class="controls">
+   <button onclick="snakeTurn('up')">⬆</button>
+   <button onclick="snakeTurn('left')">⬅</button>
+   <button onclick="snakeTurn('down')">⬇</button>
+   <button onclick="snakeTurn('right')">➡</button>
+  </div>
+  <button onclick="snakeGame()">Restart</button>
+ `;
+ const canvas=document.getElementById("snakeCanvas");
+ const ctx=canvas.getContext("2d");
+ let snake=[{x:160,y:160},{x:140,y:160},{x:120,y:160}];
+ let dir={x:20,y:0},food={x:80,y:80},score=0,dead=false;
+
+ window.snakeTurn=function(d){
+  const dirs={up:{x:0,y:-20},down:{x:0,y:20},
+  left:{x:-20,y:0},right:{x:20,y:0}};
+  const next=dirs[d];
+  if(next.x!==-dir.x||next.y!==-dir.y)dir=next;
+ };
+
+ document.onkeydown=e=>{
+  if(e.key==="ArrowUp")snakeTurn("up");
+  if(e.key==="ArrowDown")snakeTurn("down");
+  if(e.key==="ArrowLeft")snakeTurn("left");
+  if(e.key==="ArrowRight")snakeTurn("right");
+ };
+
+ function draw(){
+  ctx.fillStyle="#111";
+  ctx.fillRect(0,0,320,320);
+  ctx.fillStyle="#ff5757";
+  ctx.fillRect(food.x,food.y,18,18);
+  snake.forEach((s,i)=>{
+   ctx.fillStyle=i===0?"#a7ff83":"#48c774";
+   ctx.fillRect(s.x,s.y,18,18);
+  });
+ }
+
+ gameTimer=setInterval(()=>{
+  if(dead)return;
+  let head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+  if(head.x<0||head.x>=320||head.y<0||head.y>=320||
+  snake.some(s=>s.x===head.x&&s.y===head.y)){
+   dead=true;
+   clearInterval(gameTimer);
+   document.getElementById("snakeScore").textContent=
+   "Game over! Final score: "+score;
+   return;
+  }
+  snake.unshift(head);
+  if(head.x===food.x&&head.y===food.y){
+   score++;
+   document.getElementById("snakeScore").textContent="Score: "+score;
+   food={x:Math.floor(Math.random()*16)*20,
+   y:Math.floor(Math.random()*16)*20};
+  }else snake.pop();
+  draw();
+ },130);
+ draw();
+}
+
+// RACING CHALLENGE
+
+function racingGame(){
+ let position=1,score=0;
+ const area=document.getElementById("gameArea");
+ area.innerHTML=`
+  <h2>Racing Challenge 🏎️</h2>
+  <p id="raceScore">Score: 0</p>
+  <div style="background:#333;width:230px;height:260px;position:relative;
+  overflow:hidden;border:5px solid white;border-radius:8px">
+   <div id="car" style="position:absolute;bottom:10px;left:85px;font-size:35px">🚗</div>
+   <div id="obstacle" style="position:absolute;top:0;left:85px;font-size:30px">🚙</div>
+  </div>
+  <div class="controls">
+   <button onclick="moveCar(-1)">⬅ Left</button>
+   <button onclick="moveCar(1)">Right ➡</button>
+  </div>
+  <button onclick="racingGame()">Restart</button>
+ `;
+ let obstacleY=0,lane=1,dead=false;
+ window.moveCar=function(d){
+  if(dead)return;
+  position=Math.max(0,Math.min(2,position+d));
+  document.getElementById("car").style.left=(15+position*70)+"px";
+ };
+ document.onkeydown=e=>{
+  if(e.key==="ArrowLeft")moveCar(-1);
+  if(e.key==="ArrowRight")moveCar(1);
+ };
+ gameTimer=setInterval(()=>{
+  if(dead)return;
+  obstacleY+=7;
+  const obs=document.getElementById("obstacle");
+  obs.style.top=obstacleY+"px";
+  if(obstacleY>210&&obstacleY<255&&lane===position){
+   dead=true;clearInterval(gameTimer);
+   document.getElementById("raceScore").textContent="Crash! Score: "+score;
+  }
+  if(obstacleY>260){
+   obstacleY=-20;
+   lane=Math.floor(Math.random()*3);
+   obs.style.left=(15+lane*70)+"px";
+   score++;
+   document.getElementById("raceScore").textContent="Score: "+score;
+  }
+ },80);
+}
+
+// FOOTBALL CHALLENGE
+
+function footballGame(){
+ let score=0;
+ document.getElementById("gameArea").innerHTML=`
+  <h2>Football Challenge ⚽</h2>
+  <h1 id="footballScore">Goals: 0</h1>
+  <p style="margin:20px">Tap the ball to score!</p>
+  <button id="ball" style="font-size:65px;background:#237b4b;border-radius:50%;
+  width:120px;height:120px">⚽</button>
+  <button onclick="footballGame()">Restart</button>
+ `;
+ document.getElementById("ball").onclick=()=>{
+  score++;
+  document.getElementById("footballScore").textContent="Goals: "+score;
+ };
+}
+
+// ADVENTURE GAME
+
+function adventureGame(){
+ let stage=0;
+ const questions=[
+ ["You find a mysterious cave. What do you do?","Enter cave","Walk away"],
+ ["A treasure chest appears. What next?","Open it","Ignore it"],
+ ["A dragon guards the treasure!","Fight the dragon","Run away"]
+ ];
+ function draw(){
+  let q=questions[stage];
+  document.getElementById("gameArea").innerHTML=`
+   <h2>Adventure World 🗺️</h2>
+   <div style="font-size:65px;margin:20px">${["🏞️","💎","🐉"][stage]}</div>
+   <h3>${q[0]}</h3>
+   <button onclick="adventureChoice(0)">${q[1]}</button>
+   <button onclick="adventureChoice(1)">${q[2]}</button>
+   <p style="margin:15px">Level ${stage+1}/3</p>
+  `;
+ }
+ window.adventureChoice=function(choice){
+  if(stage===2){
+   document.getElementById("gameArea").innerHTML=
+   `<h1>${choice===0?"🏆 You completed the adventure!":"🏃 You escaped safely!"}</h1>
+   <button onclick="adventureGame()">Play Again</button>`;
+  }else{
+   stage++;
+   draw();
+  }
+ };
+ draw();
+}
+
+// BASKETBALL
+
+function basketballGame(){
+ let score=0;
+ document.getElementById("gameArea").innerHTML=`
+  <h2>Basketball Shot 🏀</h2>
+  <h1 id="basketScore">Score: 0</h1>
+  <p style="margin:20px">Try to score as many baskets as possible!</p>
+  <button id="basketBall" style="font-size:65px;background:#a74b22;
+  border-radius:50%;width:120px;height:120px">🏀</button>
+  <button onclick="basketballGame()">Restart</button>
+ `;
+ document.getElementById("basketBall").onclick=()=>{
+  if(Math.random()>.3){
+   score++;
+   document.getElementById("basketScore").textContent="Score: "+score;
+  }else{
+   document.getElementById("basketScore").textContent="Miss! Score: "+score;
+  }
+ };
+}
+
+renderCategories();
+renderGames();
+</script>
+
+</body>
+</html>
